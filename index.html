@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta lang="zh">
+        <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+        <meta http-equiv="Pragma" content="no-cache">
+        <meta http-equiv="Expires" content="0">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>远程控制终端</title>
+    </head>
+    <body>
+        <div id="divPageLoading">
+            <h1>LOADING...</h1>
+            <p>如果长时间停留在此页面，请检查你的浏览器是否不支持 JavaScript 或关闭了 JavaScript 支持</p>
+            <progress></progress>
+        </div>
+        <div id="divPageSetPwd" style="text-align: center; border-style: solid; margin: 25px;" hidden>
+            <h1>设置密码</h1>
+            <div style="margin: 15px;">
+                <a>输入密码</a><br>
+                <input id="inputSetPwdA" type="password" style="width: 45%;">
+                <br>
+            </div>
+            <div style="margin: 15px;">
+                <a>确认密码</a><br>
+                <input id="inputSetPwdB" type="password" style="width: 45%;">
+            </div>
+            <button id="buttonSetPwd" style="width: 35%; margin: 15px;">提交</button>
+        </div>
+        <div id="divPageLogin" style="text-align: center; border-style: solid; margin: 25px;" hidden>
+            <h1>登录</h1>
+            <input id="inputLoginPwd" type="password" style="width: 45%; margin: 12px;">
+            <br>
+            <button id="buttonLogin" style="width: 45%; margin: 12px;">登录</button>
+        </div>
+        <div id="divPageMain" style="text-align: center; margin: 25px; border-style: double;" hidden>
+            <h3>已登录</h3>
+            <div style="margin: 25px; border-style: solid;">
+                <p style="margin: 10px;">定时关机</p>
+                <input style="margin: 10px; min-width: 25%; max-width: 45%;" id="inputSetTimer" type="time" value="00:00">
+                <button style="margin: 10px; max-width: 25%; min-width: 15%;" id="buttonSetTimer">设置</button>
+                <button style="margin: 10px; max-width: 25%; min-width: 15%;" id="buttonDelTimer">清除</button>
+            </div>
+            <div style="margin: 25px; border-style: solid;">
+                <p style="margin: 10px;">远程弹窗
+                </p>
+                <a>标题</a><br>
+                <input style="margin: 10px; min-width: 25%; max-width: 45%;" id="inputMsgTitle" value="">
+                <button style="margin: 10px; max-width: 25%; min-width: 15%;" id="buttonMsgSend">发送</button>
+                <button style="margin: 10px; max-width: 25%; min-width: 15%;" id="buttonMsgKill">关闭</button>
+                <br>
+                <a>正文</a><br>
+                <input style="margin: 10px; width: 80%;" id="inputMsgContent"><br>
+                <a>窗口类型</a><br>
+                <select id="selectMsgIconType" style="width: 40%; margin: 10px;">
+                    <option value="noicon">无图标</option>
+                    <option value="info">提示ℹ️</option>
+                    <option value="warning">警告⚠️</option>
+                    <option value="error">错误❌</option>
+                    <option value="question">询问❔</option>
+                </select>
+                <select id="selectMsgButtonType" style="width: 40%; margin: 10px;">
+                    <option value="ok">只有“确定”</option>
+                    <option value="okcancel">“确定”和“取消”</option>
+                    <option value="yesno">“是”和“否”</option>
+                    <option value="yesnocancel">“是”、“否”和“取消”</option>
+                    <option value="retrycancel">“重试”和“取消”</option>
+                    <option value="abortretryignore">“终止”、“重试”和“忽略”</option>
+                    <option value="canceltrycontinue">“取消”、“重试”和“继续”</option>
+                </select>
+                <br>
+                <p id="pMsgReturn">无消息弹窗</p>
+            </div>
+            <div style="margin: 25px; border-style: solid;">
+                <p style="margin: 10px;">执行命令</p>
+                <input id="inputCommand" style="min-width: 25%; margin: 10px; max-width: 45%;">
+                <button id="buttonCommand" style="max-width: 25%; min-width: 15%; margin: 10px;">执行</button>
+                <button id="buttonKillCmd" style="max-width: 25%; min-width: 15%; margin: 10px;" disabled>终止</button>
+                <br>
+                <div style="background-color: black; color: white; overflow: scroll; max-height: 500px;">
+                    <a>命令输出</a>
+                    <br>
+                    <code id="codeCmdOutput" style="text-align: left; display: block;"> </code>
+                </div>
+            </div>
+            <div style="margin: 25px; border-style: solid;">
+                <p style="margin: 10px;">屏幕截图
+                    <button style="margin: 10px; min-width: 15%; max-width: 30%;" id="buttonScreenshot">刷新</button>
+                </p>
+                <img style="object-fit: contain; margin: 10px; width: 90%; height: 100%; border-style: solid;" alt="Screenshot" id="imgScreenshot">
+            </div>
+            <div style="margin: 25px; border-style: solid;">
+                <p style="margin: 10px;">阻断鼠标输入</p>
+                <a>鼠标状态：
+                    <code id="codeMouseState">正常</code>
+                </a>
+                <button style="max-width: 35%; min-width: 15%; margin: 10px;" id="buttonUpdateMouseState">刷新</button>
+                <br>
+                <button style="margin: 25px; min-width: 20%; max-width: 40%" id="buttonDisMouse" disabled>阻断鼠标</button>
+                <button style="margin: 25px; min-width: 20%; max-width: 40%" id="buttonEnMouse" disabled>恢复鼠标</button>
+                <br>
+                <a style="color: red; margin: 10px;">
+                    <strong>警告：</strong>
+                    可能被某些过于严格的反作弊识别为外挂，如 ACE
+                    <br>
+                </a>
+                <a style="margin: 10px;" id="aMouseWarnings" hidden>
+                    <em>
+                        <strong>注意：</strong>
+                        在阻断鼠标前请保证对本控制台有除了<code>127.0.0.1</code>和<code>localhost</code>之外的访问方式
+                        <br>
+                        若无法解除鼠标阻断状态，请重启电脑
+                    </em>
+                </a>
+            </div>
+            <div style="margin: 25px; border-style: solid;">
+                <p style="margin: 10px;">文件浏览</p>
+                <button id="buttonDirBack" style="margin: 10px; width: 30%;">返回</button>
+                <button id="buttonDirRefresh" style="margin: 10px; width: 30%;">刷新</button>
+                <br>
+                <code id="codeCwd"></code>
+                <br>
+                <div id="divFileList" style="margin: 10px; border-style: dashed; max-height: 400px; overflow: scroll;">
+                </div>
+            </div>
+            <div style="margin: 25px; border-style: solid;">
+                <p style="margin: 10px;">电源选项</p>
+                <button style="margin: 25px; color: red; min-width: 20%; max-width: 40%" id="buttonPoweroff">立刻关机</button>
+                <button style="margin: 25px; color: red; min-width: 20%; max-width: 40%" id="buttonReboot">立刻重启</button>
+            </div>
+            <div style="margin: 25px; border-style: solid;">
+                <p style="margin: 10px;">软件信息</p>
+                <a style="margin: 10px;">版本号：<code id="codeSoftVersion">VERSION</code></a>
+                <br>
+                <button id="buttonCheckUpdate" style="min-width: 20%; max-width: 40%; margin: 10px;">检查更新</button>
+            </div>
+        </div>
+        <div id="divPageMsgbox" style="margin: 50px; border-style: solid; text-align: center;" hidden>
+            <h2 id="h2MsgboxTitle">TITLE</h2>
+            <p id="pMsgboxWarnings" style="color: red; font-style: italic;" hidden>WARNING</p>
+            <p>你确定吗？</p>
+            <button id="buttonYes" style="margin: 25px; width: 35%; height: 32px;">确认</button>
+            <button id="buttonNo" style="margin: 25px; width: 35%; height: 32px;">取消</button>
+        </div>
+        <script>
+            const divPageLoading = document.getElementById('divPageLoading');
+            const divPageSetPwd = document.getElementById('divPageSetPwd');
+                const inputSetPwdA = document.getElementById('inputSetPwdA');
+                const inputSetPwdB = document.getElementById('inputSetPwdB');
+                const buttonSetPwd = document.getElementById('buttonSetPwd');
+            const divPageLogin = document.getElementById('divPageLogin');
+                const inputLoginPwd = document.getElementById('inputLoginPwd');
+                const buttonLogin = document.getElementById('buttonLogin');
+            const divPageMain = document.getElementById('divPageMain');
+                const inputSetTimer = document.getElementById('inputSetTimer');
+                const buttonSetTimer = document.getElementById('buttonSetTimer');
+                const buttonDelTimer = document.getElementById('buttonDelTimer');
+                //
+                const inputMsgTitle = document.getElementById('inputMsgTitle');
+                const buttonMsgSend = document.getElementById('buttonMsgSend');
+                const buttonMsgKill = document.getElementById('buttonMsgKill');
+                const inputMsgContent = document.getElementById('inputMsgContent');
+                const selectMsgIconType = document.getElementById('selectMsgIconType');
+                const selectMsgButtonType = document.getElementById('selectMsgButtonType');
+                const pMsgReturn = document.getElementById('pMsgReturn');
+                //
+                const inputCommand = document.getElementById('inputCommand');
+                const buttonCommand = document.getElementById('buttonCommand');
+                const buttonKillCmd = document.getElementById('buttonKillCmd');
+                const codeCmdOutput = document.getElementById('codeCmdOutput');
+                //
+                const buttonScreenshot = document.getElementById('buttonScreenshot');
+                const imgScreenshot = document.getElementById('imgScreenshot');
+                //
+                const codeMouseState = document.getElementById('codeMouseState');
+                const buttonUpdateMouseState = document.getElementById('buttonUpdateMouseState');
+                const buttonDisMouse = document.getElementById('buttonDisMouse');
+                const buttonEnMouse = document.getElementById('buttonEnMouse');
+                const aMouseWarnings = document.getElementById('aMouseWarnings');
+                //
+                const buttonDirBack = document.getElementById('buttonDirBack');
+                const buttonDirRefresh = document.getElementById('buttonDirRefresh');
+                const codeCwd = document.getElementById('codeCwd');
+                const divFileList = document.getElementById('divFileList');
+                //
+                const buttonPoweroff = document.getElementById('buttonPoweroff');
+                const buttonReboot = document.getElementById('buttonReboot');
+                //
+                const buttonCheckUpdate = document.getElementById('buttonCheckUpdate');
+                const codeSoftVersion = document.getElementById('codeSoftVersion');
+            const divPageMsgbox = document.getElementById('divPageMsgbox');
+                const h2MsgboxTitle = document.getElementById('h2MsgboxTitle');
+                const pMsgboxWarnings = document.getElementById('pMsgboxWarnings');
+                const buttonYes = document.getElementById('buttonYes');
+                const buttonNo = document.getElementById('buttonNo');
+
+            var userToken = null;
+            var cmdId = null;
+            var msgId = null;
+            var curWorkDir = "";
+
+            const pageLoading = 0;
+            const pageSetPwd = 1;
+            const pageLogin = 2;
+            const pageMain = 3;
+            const pageMsgbox = 4;
+
+            const remoteMsgResultMap = {
+                'ok': "确认",
+                'cancel': "取消",
+                'abort': "中止",
+                'retry': "重试",
+                'ignore': "忽略",
+                'yes': "是",
+                'no': "否",
+                'continue': '继续'
+            };
+
+            const userUsingLocalhost = location.host.startsWith('127.0.0.')||location.host=='localhost';
+            if (userUsingLocalhost){
+                aMouseWarnings.hidden = false;
+            }
+
+            function switchPage(pageId){
+                console.info('switch page:', pageId);
+                const pageList = [divPageLoading, divPageSetPwd, divPageLogin, divPageMain, divPageMsgbox];
+                for (let i=0; i<pageList.length; i++){
+                    const thisPage = pageList[i];
+                    if (i==pageId){
+                        thisPage.hidden = false;
+                    } else {
+                        thisPage.hidden = true;
+                    }
+                }
+            }
+
+            function sleep(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+
+            function fetchPOST(url, json){
+                return fetch(url, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(json)
+                });
+            }
+
+            function fetchTokenPOST(url, json){
+                if (userToken==null){
+                    throw Error("No token");
+                }
+                json['token'] = userToken;
+                return fetchPOST(url, json);
+            }
+
+            var __msgboxState = null;
+            buttonYes.onclick = ()=>{__msgboxState = true;}
+            buttonNo.onclick = ()=>{__msgboxState = false;}
+
+            async function msgbox(title, warnings=null){
+                h2MsgboxTitle.innerText = title;
+                pMsgboxWarnings.hidden = warnings==null;
+                if (warnings){
+                    pMsgboxWarnings.innerText = warnings;
+                }
+                switchPage(pageMsgbox);
+                for (;;){
+                    await sleep(300);
+                    if (typeof __msgboxState == "boolean"){
+                        let s = __msgboxState;
+                        __msgboxState = null;
+                        console.info("msgbox:", s);
+                        switchPage(pageMain);
+                        return s;
+                    }
+                }
+            }
+
+            buttonSetPwd.onclick = async()=>{
+                let pwdA = inputSetPwdA.value;
+                let pwdB = inputSetPwdB.value;
+                try {
+                    if (pwdA.length>=6&&pwdA==pwdB){
+                        let resp = await fetchPOST('/api/login',{password:pwdA});
+                        let json = await resp.json();
+                        let token = json.token;
+                        if (!token){
+                            throw Error("登录失败");
+                        }
+                        userToken = token;
+                        switchPage(pageMain);
+                    } else {
+                        alert("密码过短或两次输入的密码不相符");
+                    }
+                } catch(e){
+                    alert(e)
+                    console.error(e);
+                }
+            }
+
+            buttonLogin.onclick = async()=>{
+                let pwd = inputLoginPwd.value;
+                try {
+                    let resp = await fetchPOST('/api/login',{password:pwd});
+                    let json = await resp.json();
+                    let token = json.token;
+                    if (!token){
+                        throw Error("登录失败");
+                    }
+                    userToken = token;
+                    switchPage(pageMain);
+                } catch(e){
+                    alert(e)
+                    console.error(e);
+                }
+            }
+
+            buttonSetTimer.onclick = async()=>{
+                try{
+                    let time = inputSetTimer.value;
+                    let numHour = Number(time.substr(0, 2));
+                    let numMinute = Number(time.substr(3, 2));
+                    let sec = numHour*3600 + numMinute*60;
+                    console.info("set timer:", sec);
+                    if (sec<=0){
+                        throw Error("定时器时间过短");
+                    }
+                    if (await msgbox(`设置定时器：${sec} 秒后关机`)){
+                        let resp = await fetchTokenPOST('/api/set-timer', {time:sec});
+                        let json = await resp.json();
+                        if (json.msg!='ok'){
+                            throw Error("设置定时器失败");
+                        }
+                    }
+                } catch(e){
+                    console.error(e);
+                    alert(e)
+                }
+            }
+
+            buttonDelTimer.onclick = async()=>{
+                try{
+                    if (await msgbox(`关闭定时器`)){
+                        let resp = await fetchTokenPOST('/api/del-timer',{});
+                        let json = await resp.json();
+                        if (json.msg!='ok'){
+                            throw Error("设置定时器失败");
+                        }
+                    }
+                } catch(e){
+                    console.error(e);
+                    alert(e)
+                }
+            }
+
+            buttonMsgSend.onclick = async()=>{
+                try{
+                    if (msgId){
+                        throw Error("消息已存在");
+                    }
+                    let resp = await fetchTokenPOST('/api/msg-new', {
+                        icotype: selectMsgIconType.value,
+                        btntype: selectMsgButtonType.value,
+                        title: inputMsgTitle.value,
+                        content: inputMsgContent.value
+                    })
+                    let json = await resp.json();
+                    if (json.id==null){
+                        throw Error("创建消息弹窗失败");
+                    }
+                    buttonMsgSend.disabled = true;
+                    buttonMsgKill.disabled = false;
+                    inputMsgTitle.disabled = true;
+                    inputMsgContent.disabled = true;
+                    selectMsgIconType.disabled = true;
+                    selectMsgButtonType.disabled = true;
+                    msgId = json.id;
+                    pMsgReturn.innerText = "已发送消息弹窗";
+                } catch(e){
+                    console.error(e);
+                    alert(e)
+                }
+            }
+
+            buttonMsgKill.onclick = async()=>{
+                try{
+                    if (!msgId){
+                        console.error('msgId is null');
+                        return;
+                    }
+                    let resp = await fetchTokenPOST('/api/msg-kill', {id:msgId});
+                    let json = await resp.json();
+                    if (json.msg!='ok'){
+                        throw Error("无法关闭消息弹窗");
+                    }
+                    buttonMsgSend.disabled = false;
+                    buttonMsgKill.disabled = true;
+                    inputMsgTitle.disabled = false;
+                    inputMsgContent.disabled = false;
+                    selectMsgIconType.disabled = false;
+                    selectMsgButtonType.disabled = false;
+                    msgId = null;
+                    pMsgReturn.innerText = "无消息弹窗";
+                } catch(e){
+                    console.error(e);
+                    alert(e)
+                }
+            }
+
+            buttonCommand.onclick = async()=>{
+                try{
+                    let cmd = inputCommand.value;
+                    if (cmd.replace(' ','')==''){
+                        throw Error("请输入命令")
+                    }
+                    let resp = await fetchTokenPOST('/api/cmd-exec', {cmd:cmd});
+                    let json = await resp.json();
+                    if (json.id==null){
+                        throw Error("无法执行命令")
+                    }
+                    console.info("cmd id:", json.id);
+                    buttonCommand.disabled = true;
+                    buttonKillCmd.disabled = false;
+                    inputCommand.disabled = true;
+                    codeCmdOutput.innerText = " ";
+                    cmdId = json.id;
+                } catch(e){
+                    console.error(e);
+                    alert(e)
+                }
+            }
+
+            buttonKillCmd.onclick = async()=>{
+                try{
+                    if (!cmdId){
+                        console.error('cmdId is null');
+                        return;
+                    }
+                    let resp = await fetchTokenPOST('/api/cmd-kill', {id:cmdId});
+                    let json = await resp.json();
+                    if (json.msg!='ok'){
+                        throw Error("无法终止命令");
+                    }
+                    buttonCommand.disabled = false;
+                    buttonKillCmd.disabled = true;
+                    inputCommand.disabled = false;
+                    cmdId = null;
+                } catch(e){
+                    console.error(e);
+                    alert(e)
+                }
+            }
+
+            buttonScreenshot.onclick = async()=>{
+                imgScreenshot.src = `/api/screenshot/${userToken}?v=${Math.random()}`;
+            }
+
+            function setCurrentMouseState(suppressed){
+                buttonDisMouse.disabled = suppressed;
+                buttonEnMouse.disabled = !suppressed;
+                codeMouseState.innerText = suppressed ? "已阻断" : "正常";
+            }
+
+            async function updateMouseState(){
+                try {
+                    let resp = await fetchTokenPOST('/api/mousestat', {});
+                    let json = await resp.json();
+                    if (json.suppressed==null){
+                        throw Error("无法更新鼠标状态");
+                    }
+                    setCurrentMouseState(json.suppressed)
+                } catch (e){
+                    console.error(e);
+                    alert(e);
+                }
+            }
+
+            buttonUpdateMouseState.onclick = updateMouseState;
+
+            buttonDisMouse.onclick = async()=>{
+                if (userUsingLocalhost&&!await msgbox("阻断鼠标输入", "检测到你正在使用本地回环地址访问此控制台，你很可能无法解除阻断")){
+                    return;
+                }
+                try{
+                    let resp = await fetchTokenPOST('/api/dis-mouse', {});
+                    let json = await resp.json();
+                    if (json.msg=='ok'){
+                        setCurrentMouseState(true);
+                    } else {
+                        throw Error("无法阻断鼠标");
+                    }
+                } catch(e){
+                    console.error(e);
+                    alert(e);
+                }
+            }
+
+            buttonEnMouse.onclick = async()=>{
+                try{
+                    let resp = await fetchTokenPOST('/api/en-mouse', {});
+                    let json = await resp.json();
+                    if (json.msg=='ok'){
+                        setCurrentMouseState(false);
+                    } else {
+                        throw Error("无法解除阻断");
+                    }
+                } catch(e){
+                    console.error(e);
+                    alert(e);
+                }
+            }
+
+            function pathBaseName(path){
+                let p = path.split('\\');
+                return p[p.length-1].join('\\');
+            }
+
+            function pathDirName(path){
+                let p = path.split('\\');
+                return p.slice(0, p.length-1).join('\\');
+            }
+
+            async function createFileDownloadTask(filePath, fileName) {
+                try {
+                    let resp = await fetchTokenPOST('/api/fs-down', {path:filePath});
+                    let json = await resp.json();
+                    let token = json.token;
+                    if (!token){
+                        throw Error("获取文件下载令牌失败");
+                    }
+                    let a = document.createElement('a');
+                    a.href = `/download-file/${token}`
+                    a.download = fileName;
+                    a.click();
+                } catch(e){
+                    console.error(e);
+                    alert(e);
+                }
+            }
+
+            async function refreshDir(resetable=true) {
+                let resp = await fetchTokenPOST('/api/fs-info', {path: curWorkDir});
+                let json = await resp.json();
+                if (json.type!='dir'){
+                    if (resetable){
+                        curWorkDir = '';
+                        await refreshDir(false);
+                        console.warn("工作目录被重置")
+                        return;
+                    }
+                    throw Error("工作目录不是文件夹");
+                }
+                divFileList.replaceChildren();
+                if (curWorkDir){
+                    codeCwd.innerText = curWorkDir;
+                } else {
+                    codeCwd.innerText = "分区列表";
+                }
+                if (json.items==null){
+                    let ele = divFileList.appendChild(document.createElement('p'));
+                    ele.style = 'border-style: groove, color: gray;';
+                    ele.innerText = "没有权限访问此目录";
+                    return;
+                } else if (Object.keys(json.items).length==0){
+                    let ele = divFileList.appendChild(document.createElement('p'));
+                    ele.style = 'border-style: groove, color: gray;';
+                    ele.innerText = "这个目录是空的";
+                    return;
+                }
+                for (let item in json.items){
+                    if (typeof item!="string"){
+                        throw Error("无效的目录子对象");
+                    }
+                    if (json.items[item]){ // d
+                        let ele = divFileList.appendChild(document.createElement('button'));
+                        ele.style = 'width: 100%; background-color: yellow;';
+                        ele.innerText = `目录：${item}`;
+                        ele.onclick = async()=>{
+                            if (curWorkDir){
+                                curWorkDir += `\\${item}`;
+                            } else {
+                                curWorkDir = item;
+                            }
+                            await refreshDir();
+                        };
+                    } else { // f
+                        let ele = divFileList.appendChild(document.createElement('button'));
+                        ele.style = 'width: 100%;';
+                        ele.innerText = `文件：${item}`;
+                        ele.onclick = async()=>{
+                            await createFileDownloadTask(`${curWorkDir}\\${item}`, item);
+                        };
+                    }
+                    divFileList.appendChild(document.createElement('br'));
+                }
+            }
+
+            buttonDirBack.onclick = async()=>{
+                if (!curWorkDir){
+                    return;
+                } else if (curWorkDir.indexOf('\\')==-1){
+                    curWorkDir = '';
+                } else {
+                    curWorkDir = pathDirName(curWorkDir);
+                }
+                try {
+                    await refreshDir();
+                } catch(e){
+                    console.error(e);
+                    alert(e);
+                }
+            }
+
+            buttonDirRefresh.onclick = async()=>{
+                try {
+                    await refreshDir();
+                } catch(e){
+                    console.error(e);
+                    alert(e);
+                }
+            }
+
+            buttonPoweroff.onclick = async()=>{
+                try {
+                    if (await msgbox("立刻关机")){
+                        let resp = await fetchTokenPOST('/api/poweroff', {});
+                        let json = await resp.json();
+                        if (json.msg!='ok'){
+                            throw Error("操作失败")
+                        }
+                    }
+                } catch (e){
+                    console.error(e);
+                    alert(e)
+                }
+            }
+
+            buttonReboot.onclick = async()=>{
+                try {
+                    if (await msgbox("立刻重启")){
+                        let resp = await fetchTokenPOST('/api/reboot', {});
+                        let json = await resp.json();
+                        if (json.msg!='ok'){
+                            throw Error("操作失败")
+                        }
+                    }
+                } catch (e){
+                    console.error(e);
+                    alert(e)
+                }
+            }
+
+            buttonCheckUpdate.onclick = async()=>{
+                try {
+                    let resp = await fetchTokenPOST('/api/chkupdate', {})
+                    let json = await resp.json();
+                    if (json.msg=='ok'){
+                        buttonCheckUpdate.disabled = true;
+                        setTimeout(()=>{
+                            buttonCheckUpdate.disabled = false;
+                        }, 60000);
+                    } else if (json.msg=='cooling'){
+                        alert("操作过于频繁");
+                        buttonCheckUpdate.disabled = true;
+                        setTimeout(()=>{
+                            buttonCheckUpdate.disabled = false;
+                        }, 60000);
+                    } else {
+                        throw Error("检查更新失败");
+                    }
+                } catch (e){
+                    console.error(e);
+                    alert(e)
+                }
+            }
+
+            async function update() {
+                if (cmdId!=null){
+                    let resp = await fetchTokenPOST('/api/cmd-query', {id:cmdId});
+                    let json = await resp.json();
+                    if (typeof json.output=="string"){
+                        codeCmdOutput.innerText += json.output;
+                    }
+                    if (json.code!=null){
+                        console.info("cmd exited");
+                        buttonCommand.disabled = false;
+                        buttonKillCmd.disabled = true;
+                        inputCommand.disabled = false;
+                        cmdId = null;
+                    }
+                }
+                if (msgId!=null){
+                    let resp = await fetchTokenPOST('/api/msg-query', {id:msgId});
+                    let json = await resp.json();
+                    if (json.ret!=null){
+                        console.info('msg returned');
+                        msgId = null;
+                        buttonMsgKill.disabled = true;
+                        buttonMsgSend.disabled = false;
+                        inputMsgTitle.disabled = false;
+                        inputMsgContent.disabled = false;
+                        selectMsgIconType.disabled = false;
+                        selectMsgButtonType.disabled = false;
+                        let text = remoteMsgResultMap[json.ret];
+                        if (text==undefined){
+                            pMsgReturn.innerText = "非法消息弹窗返回值";
+                        } else {
+                            pMsgReturn.innerText = `弹窗被点击：${text}`;
+                        }
+                    }
+                }
+            }
+
+            async function heartbeat() {
+                if (userToken!=null){
+                    let resp = await fetchTokenPOST('/api/heartbeat', {});
+                    let json = await resp.json();
+                    if (json.msg!='ok'){
+                        alert("登录过期，请重新登录");
+                        location.reload();
+                    }
+                }
+            }
+
+            async function main() {
+                if (userUsingLocalhost){
+                    console.info("用户正在使用本地回环地址访问控制台");
+                }
+                let resp = await fetch('/api/haspwd');
+                let json = await resp.json();
+                let haspwd = json.haspwd;
+                console.info("haspwd:", haspwd);
+                if (haspwd){
+                    switchPage(pageLogin);
+                } else {
+                    switchPage(pageSetPwd);
+                }
+                let heartbeatCountdown = 0;
+                for (;;){
+                    await sleep(500);
+                    if (userToken){
+                        break;
+                    }
+                }
+                await updateMouseState();
+                await refreshDir();
+                for (;;){
+                    await sleep(500);
+                    try {
+                        update();
+                    } catch(e){
+                        console.error("update error:", e);
+                    }
+                    heartbeatCountdown++;
+                    if (heartbeatCountdown>=40){
+                        heartbeatCountdown = 0;
+                        try {
+                            await heartbeat();
+                        } catch(e){
+                            console.error(e);
+                        }
+                    }
+                }
+            }
+
+            codeSoftVersion.innerText = "0.1.7";
+
+            main()
+            .catch(e=>{
+                console.error(e);
+            })
+        </script>
+    </body>
+</html>
