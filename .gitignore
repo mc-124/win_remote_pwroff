@@ -16,3 +16,4 @@ test*
 x64/
 x86/
 MsgBoxProc/MsgBoxProc/
+version.json
